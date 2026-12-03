@@ -1,4 +1,5 @@
 import { computeGateColumns, computeDiagramDimensions } from "../lib/CircuitLayout.js";
+import { gateDisplayName } from "../lib/gateLabels.js";
 
 const SLOT_WIDTH = 64;  // px per column
 const WIRE_HEIGHT = 56; // px per wire (row)
@@ -6,7 +7,8 @@ const LABEL_WIDTH = 48; // px for the wire-label column on the left
 
 // Text shown inside a gate box, e.g. "H" or "RX(90°)"
 function gateLabel(gate) {
-  return gate.angle === null ? gate.gate : `${gate.gate}(${gate.angle}°)`;
+  const name = gateDisplayName(gate.gate);
+  return gate.angle === null ? name : `${name}(${gate.angle}°)`;
 }
 
 function CircuitDiagram({ circuit }) {

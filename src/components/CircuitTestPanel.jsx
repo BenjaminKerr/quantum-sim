@@ -1,4 +1,5 @@
 import CircuitDiagram from "./CircuitDiagram.jsx";
+import GatePalette from "./GatePalette.jsx";
 import CodeMirror from "@uiw/react-codemirror";
 import { useEffect, useRef } from "react";
 import { lintGutter } from "@codemirror/lint";
@@ -35,7 +36,7 @@ function CircuitTestPanel({ qasmText, onTextChange, onRun, result, circuit, erro
 
       <section className="panel toolbox">
         <h2>Toolbox</h2>
-        <p>Coming soon...</p>
+        <GatePalette />
       </section>
 
       <section className="panel results">
