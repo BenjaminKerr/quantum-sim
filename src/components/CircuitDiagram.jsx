@@ -1,5 +1,7 @@
 import { computeGateColumns, computeDiagramDimensions } from "../lib/CircuitLayout.js";
 import { gateDisplayName } from "../lib/gateLabels.js";
+import { useState } from "react";
+import { GATE_DRAG_TYPE } from "../lib/gateLabels.js";
 
 const SLOT_WIDTH = 64;  // px per column
 const WIRE_HEIGHT = 56; // px per wire (row)
@@ -11,7 +13,8 @@ function gateLabel(gate) {
   return gate.angle === null ? name : `${name}(${gate.angle}°)`;
 }
 
-function CircuitDiagram({ circuit }) {
+function CircuitDiagram({ circuit, onDropGate }) {
+  const [hoverCell, setHoverCell] = useState(null); // "r-c" of the cell being dragged ove
   const columns = computeGateColumns(circuit);
   const { numWires, numSlots } = computeDiagramDimensions(circuit, columns);
 
@@ -66,11 +69,28 @@ function CircuitDiagram({ circuit }) {
       cells.push(
         <div
           key={`${r}-${c}`}
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes(GATE_DRAG_TYPE)) return; // ignore other drags
+            e.preventDefault(); // required, or the browser refuses the drop
+            e.dataTransfer.dropEffect = "copy";
+            setHoverCell(`${r}-${c}`);
+          }}
+          onDragLeave={() => setHoverCell(null)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setHoverCell(null);
+            const gateName = e.dataTransfer.getData(GATE_DRAG_TYPE);
+            if (gateName) onDropGate?.(gateName, r, c);
+          }}
           style={{
             position: "relative",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            background:
+              hoverCell === `${r}-${c}`
+                ? "color-mix(in srgb, CanvasText 15%, transparent)"
+                : undefined,
           }}
         >
           {/* The wire: a thin line through the middle of the cell */}

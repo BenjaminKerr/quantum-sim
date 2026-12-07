@@ -1,6 +1,9 @@
 import { runCircuit } from "../lib/Circuit.js";
 import { parseCircuit } from "../lib/QasmParser.js";
 import { useState } from "react";
+import { insertGate } from "../lib/CircuitEdit.js";
+import { circuitToQasm } from "../lib/QasmWriter.js";
+import { MAX_QUBITS } from "../lib/limits.js";
 
 // Like parseCircuit, but returns null instead of throwing. Used where a
 // parse error is expected and harmless (initial state, mid-typing updates).
@@ -52,5 +55,22 @@ export function useCircuit(initialQasm) {
         }
     }
 
-    return { qasmText, setQasmText, result, circuit, error, parseError, runSimulation };
+    // Called when a palette gate is dropped on (wire, column) of the diagram.
+    function addGate(simName, wire, column) {
+        // If the text currently has an error, `circuit` is only the last good
+        // version. Rewriting the text from it would erase what the user typed.
+        if (!circuit || parseError) return;
+
+        let base = circuit;
+        if (wire >= base.numQubits) {
+            // Dropped on the spare wire: that adds a qubit (up to the cap).
+            if (wire >= MAX_QUBITS) return;
+            base = { ...base, numQubits: wire + 1 };
+        }
+
+        const newGate = { gate: simName, wire, angle: null, controls: [] };
+        setQasmText(circuitToQasm(insertGate(base, newGate, column)));
+    }
+
+    return { qasmText, setQasmText, result, circuit, error, parseError, runSimulation, addGate };
 }

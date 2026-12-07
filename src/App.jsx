@@ -10,7 +10,7 @@ const DEFAULT_QASM = EXAMPLES[0].qasm;
 function App() {
   // The hook is called here, in the common parent, so both the header
   // (examples menu) and the panel (editor, diagram, results) can use it.
-  const { qasmText, setQasmText, result, circuit, error, parseError, runSimulation } =
+  const { qasmText, setQasmText, result, circuit, error, parseError, runSimulation, addGate } =
     useCircuit(DEFAULT_QASM);
     
   return (
@@ -24,6 +24,7 @@ function App() {
         circuit={circuit}
         error={error}
         parseError={parseError}
+        onAddGate={addGate}
       />
 
       <Footer />

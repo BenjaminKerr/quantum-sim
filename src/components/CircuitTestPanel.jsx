@@ -9,7 +9,7 @@ import "./CircuitTestPanel.css";
 
 const extensions = [qasmLanguage, lintGutter()]; // static, so defined outside the component
 
-function CircuitTestPanel({ qasmText, onTextChange, onRun, result, circuit, error, parseError }) {
+function CircuitTestPanel({ qasmText, onTextChange, onRun, result, circuit, error, parseError, onAddGate }) {
   const viewRef = useRef(null);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ function CircuitTestPanel({ qasmText, onTextChange, onRun, result, circuit, erro
 
       <section className="panel diagram">
         <h2>Circuit Diagram</h2>
-        {circuit && <CircuitDiagram circuit={circuit} />}
+        {circuit && <CircuitDiagram circuit={circuit} onDropGate={onAddGate} />}
       </section>
     </div>
   );
