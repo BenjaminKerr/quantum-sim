@@ -14,3 +14,5 @@ export const PALETTE_GATES = ["X", "Y", "Z", "H", "SZ", "SSZ"];
 
 // The key under which a dragged gate's name travels in dataTransfer.
 export const GATE_DRAG_TYPE = "application/x-zoneq-gate";
+
+export const GATE_MOVE_TYPE = "application/x-zoneq-move";

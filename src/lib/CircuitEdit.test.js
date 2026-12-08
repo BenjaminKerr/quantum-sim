@@ -62,3 +62,24 @@ test("a multi-wire new gate claims the column it is dropped on", () => {
     assert.deepEqual(insertGate(circuit, CX02, 0).gates, [CX02, H0, H2]);
     assert.deepEqual(insertGate(circuit, CX02, 1).gates, [H0, H2, CX02]);
 });
+
+test("moveGate moves a single-qubit gate to another wire", () => {
+    const out = moveGate(bell, 0, 1, 0); // H from wire 0 to wire 1
+    assert.deepEqual(out.gates, [{ ...H0, wire: 1 }, CX01]);
+});
+
+test("moveGate onto its own cell changes nothing", () => {
+    const circuit = { numQubits: 2, gates: [H0, X1] };
+    assert.deepEqual(moveGate(circuit, 1, 1, 0).gates, circuit.gates);
+});
+
+test("moveGate refuses controlled gates", () => {
+    assert.throws(() => moveGate(bell, 1, 0, 0), /controlled gates/);
+});
+
+test("moveGate refuses a bad index and does not mutate", () => {
+    const before = JSON.stringify(bell);
+    assert.throws(() => moveGate(bell, 7, 0, 0), /No gate at index 7/);
+    moveGate(bell, 0, 1, 0);
+    assert.equal(JSON.stringify(bell), before);
+});

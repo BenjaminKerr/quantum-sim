@@ -1,9 +1,23 @@
 import { runCircuit } from "../lib/Circuit.js";
 import { parseCircuit } from "../lib/QasmParser.js";
 import { useState } from "react";
-import { insertGate } from "../lib/CircuitEdit.js";
 import { circuitToQasm } from "../lib/QasmWriter.js";
 import { MAX_QUBITS } from "../lib/limits.js";
+import { insertGate, moveGate } from "../lib/CircuitEdit.js";
+
+function moveGateTo(index, wire, column) {
+    if (!circuit || parseError) return;
+    let base = circuit;
+    if (wire >= base.numQubits) {
+        if (wire >= MAX_QUBITS) return;
+        base = { ...base, numQubits: wire + 1 };
+    }
+    try {
+        setQasmText(circuitToQasm(moveGate(base, index, wire, column)));
+    } catch (e) {
+        setError(e.message);
+    }
+}
 
 // Like parseCircuit, but returns null instead of throwing. Used where a
 // parse error is expected and harmless (initial state, mid-typing updates).

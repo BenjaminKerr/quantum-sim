@@ -44,3 +44,20 @@ export function insertGate(circuit, newGate, column) {
     ];
     return { ...circuit, gates };
 }
+
+export function moveGate(circuit, index, newWire, column) {
+    const gate = circuit.gates[index];
+    if (!gate) {
+        throw new Error(`No gate at index ${index}`);
+    }
+    if (gate.controls.length > 0) {
+        throw new Error("Moving controlled gates is not supported yet");
+    }
+
+    const newGate = { ...gate, wire: newWire };
+    const circuitWithoutGate = {
+        ...circuit,
+        gates: circuit.gates.filter((_, i) => i !== index),
+    };
+    return insertGate(circuitWithoutGate, newGate, column);
+}
